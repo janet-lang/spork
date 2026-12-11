@@ -128,7 +128,7 @@
   (var got-error false)
   (def body
     (coro (yield "example data")))
-  (defn on-error [e]
+  (defn on-error [err fib]
     (set got-error true))
   (http/send-response w {:status 200 :body body :error on-error})
   (assert got-error))

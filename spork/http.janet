@@ -590,7 +590,7 @@
     (do-write)
     (try
       (do-write)
-      ([e] (on-error e)))))
+      ([err fib] (on-error err fib)))))
 
 ###
 ### Server Middleware
