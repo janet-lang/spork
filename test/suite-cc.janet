@@ -35,12 +35,13 @@
   (assert-no-error "no error 12" (cc/compile-and-make-archive "a.a" "a.cpp" "b.c"))
 
   (def output @"")
-  (with-dyns [:verbose true *err* output]
-    (assert-no-error "verbose command with delayed output"
-      (cc/visit-execute ["sh" "-c" "printf 'first\\n\\npar'; sleep 0.1; printf 'tial\\nlast' >&2"] [] [] ""))
-    (assert (= "first\n\npartial\nlast\n" (string/slice output (inc (string/find "\n" output))))
-      "verbose command preserves lines and final partial line")
-    (assert-error "verbose command reports failure"
+  (assert-no-error "verbose command with delayed output"
+    (with-dyns [:verbose true *err* output]
+      (cc/visit-execute ["sh" "-c" "printf 'first\\n\\npar'; sleep 0.1; printf 'tial\\nlast' >&2"] [] [] "")))
+  (assert (= "first\n\npartial\nlast\n" (string/slice output (inc (string/find "\n" output))))
+    "verbose command preserves lines and final partial line")
+  (assert-error "verbose command reports failure"
+    (with-dyns [:verbose true *err* output]
       (cc/visit-execute ["sh" "-c" "printf 'failure\\n'; exit 1"] [] [] ""))))
 
 (end-suite)
