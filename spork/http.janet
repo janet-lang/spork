@@ -896,3 +896,21 @@
         (loop [blk :in (:blocks stream chunk-size b)]
           (emit-chunk dest blk))))
     stream))
+
+###
+### Percent encoding
+###
+
+# escape everything but these
+(def- unreserved-percent-characters
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+(defn- percent-replace-character [x] (string/format "%%%X" (in x 0)))
+(def- percent-encode-peg
+  (peg/compile
+    ~(% (any (+ '(set ,unreserved-percent-characters)
+                (/ '1 ,percent-replace-character))))))
+
+(defn percent-encode
+  "Escape characters in a string for use in query parameters or HTML forms."
+  [x]
+  (in (peg/match percent-encode-peg (string x)) 0))

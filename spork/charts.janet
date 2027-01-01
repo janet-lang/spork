@@ -1832,7 +1832,7 @@
   canvas)
 
 ###
-### Sixel preview for terminal
+### Sixel preview for terminals
 ###
 
 (defn- sixel-color
@@ -1851,9 +1851,9 @@
   "Draw an image as sixel, each channel rounded to 6 levels: colors
   1-216 (some decoders take color 0 for transparent)"
   [img]
-  (def {:width w
-        :height h} (g/unpack img))
-  (def out (buffer/format @"" "\eP0;1q\"1;1;%d;%d%s" w h sixel-palette))
+  (def {:width w :height h} (g/unpack img))
+  (def out @"")
+  (buffer/format out "\eP0;1q\"1;1;%d;%d%s" w h sixel-palette)
   (loop [top :range [0 h 6]]
     # each color in this band of 6 rows: one sixel per column (a bit per row)
     (def bands @{})
@@ -1876,4 +1876,4 @@
     (buffer/push out "-"))
   (buffer/push out "\e\\")
   (print out)
-  (flush))
+  img)

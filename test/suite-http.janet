@@ -270,4 +270,11 @@
     (assert (= (s :status) 200) "request with :stream true status")
     (assert (= (string (:read s :all)) "hello streaming download") "request with :stream true content")))
 
+###
+### Percent encoding
+###
+
+(assert (= (http/percent-encode "A B C") "A%20B%20C") "percent encode 1")
+(assert (= (http/percent-encode "A,B+C") "A%2CB%2BC") "percent encode 2")
+
 (end-suite)
