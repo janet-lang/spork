@@ -1,3 +1,4 @@
+(use spork/test)
 
 (import spork/rawterm)
 
