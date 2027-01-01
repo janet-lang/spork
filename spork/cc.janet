@@ -24,7 +24,6 @@
 (import ./path)
 (import ./sh)
 (import ./build-rules)
-(import ./stream)
 
 (defdyn *ar* "Archiver, defaults to `ar`.")
 (defdyn *build-dir* "If generating intermediate files, store them in this directory")
@@ -670,8 +669,16 @@
   (def proc (os/spawn args :p {:out w :err w}))
   (var exit nil)
   (ev/gather
-    (each line (stream/lines r)
-      (eprint line))
+    (do
+      (def chunk @"")
+      (while (ev/read r 1024 chunk)
+        (while (string/find "\n" chunk)
+          (def idx (string/find "\n" chunk))
+          (eprint (buffer/slice chunk 0 idx))
+          (buffer/blit chunk chunk 0 (inc idx))
+          (buffer/popn chunk (inc idx))))
+      (when (not (empty? chunk)) (eprint chunk))
+      (ev/close r))
     (do
       (set exit (os/proc-wait proc))
       (ev/close w)))

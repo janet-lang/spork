@@ -32,6 +32,16 @@
   (assert-no-error "no error 9" (cc/compile-and-link-shared "a.so" "a.cpp" "b.c"))
   (assert-no-error "no error 10" (cc/compile-and-link-executable "a" "a.c" "b.c"))
   (assert-no-error "no error 11" (cc/compile-and-link-executable "a" "a.cpp" "b.c"))
-  (assert-no-error "no error 12" (cc/compile-and-make-archive "a.a" "a.cpp" "b.c")))
+  (assert-no-error "no error 12" (cc/compile-and-make-archive "a.a" "a.cpp" "b.c"))
+
+  (def output @"")
+  (assert-no-error "verbose command with delayed output"
+    (with-dyns [:verbose true *err* output]
+      (cc/visit-execute ["sh" "-c" "printf 'first\\n\\npar'; sleep 0.1; printf 'tial\\nlast' >&2"] [] [] "")))
+  (assert (= "first\n\npartial\nlast\n" (string/slice output (inc (string/find "\n" output))))
+    "verbose command preserves lines and final partial line")
+  (assert-error "verbose command reports failure"
+    (with-dyns [:verbose true *err* output]
+      (cc/visit-execute ["sh" "-c" "printf 'failure\\n'; exit 1"] [] [] ""))))
 
 (end-suite)
