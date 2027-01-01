@@ -670,8 +670,10 @@
   (def proc (os/spawn args :p {:out w :err w}))
   (var exit nil)
   (ev/gather
-    (each line (stream/lines r)
-      (eprint line))
+    (let [lines (stream/lines r)]
+      (each line lines
+        (eprint line))
+      (ev/close r))
     (do
       (set exit (os/proc-wait proc))
       (ev/close w)))

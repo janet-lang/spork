@@ -23,7 +23,7 @@
         (fetch-lines chunk))
       (do
         (yield-lines chunk)
-        (when (not (empty? chunk))
+        (when (next chunk)
           (yield chunk)))))
   (coro (fetch-lines @"")))
 

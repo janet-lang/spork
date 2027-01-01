@@ -1,4 +1,4 @@
-(use spork/test)
+
 (import spork/rawterm)
 
 (start-suite)
@@ -41,9 +41,10 @@
     [0xFFE0 0xFFE6]
     [0x20000 0x2FFFD]
     [0x30000 0x3FFFD]]
+  (var good true)
   (for ch lo (inc hi)
-    (assert (= 2 (rawterm/rune-monowidth ch))
-            (string/format "rune-monowidth: %X (expected 2, got %d)"
-                           ch (rawterm/rune-monowidth ch)))))
+    (if (not= 2 (rawterm/rune-monowidth ch)) (set good false)))
+  (assert good
+          (string/format "rune-monowidth: %X to %X" lo hi)))
 
 (end-suite)
