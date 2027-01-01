@@ -1830,3 +1830,50 @@
   (do-branch 0 0 canvas-w canvas-h zipped-data)
 
   canvas)
+
+###
+### Sixel preview for terminal
+###
+
+(defn- sixel-color
+  "Convert RGB to sixel color - components between 0 and 255 inclusive"
+  [r g b]
+  (+ 1 (* 36 (math/round (* 5 r))) (* 6 (math/round (* 5 g))) (math/round (* 5 b))))
+
+(def- sixel-palette
+  "Color palette for sixel images"
+  (let [buf @""]
+    (for i 0 216
+      (buffer/format buf "#%d;2;%d;%d;%d" (inc i) (* 20 (div i 36)) (* 20 (% (div i 6) 6)) (* 20 (% i 6))))
+    buf))
+
+(defn print-sixel
+  "Draw an image as sixel, each channel rounded to 6 levels: colors
+  1-216 (some decoders take color 0 for transparent)"
+  [img]
+  (def {:width w
+        :height h} (g/unpack img))
+  (def out (buffer/format @"" "\eP0;1q\"1;1;%d;%d%s" w h sixel-palette))
+  (loop [top :range [0 h 6]]
+    # each color in this band of 6 rows: one sixel per column (a bit per row)
+    (def bands @{})
+    (loop [dy :range [0 (min 6 (- h top))] x :range [0 w]]
+      (def [r g b] (g/as-rgb (g/pixel img x (+ top dy))))
+      (def c (sixel-color r g b))
+      (unless (bands c) (put bands c (array/new-filled w 0)))
+      (def bits (bands c))
+      (put bits x (bor (bits x) (blshift 1 dy))))
+    (eachp [c bits] bands
+      (buffer/format out "#%d" c)
+      (var x 0)
+      (while (< x w)
+        (var n 1)
+        (while (and (< (+ x n) w) (= (bits (+ x n)) (bits x))) (++ n))
+        (def ch (string/from-bytes (+ 63 (bits x))))
+        (buffer/push out (if (> n 3) (string "!" n ch) (string/repeat ch n)))
+        (+= x n))
+      (buffer/push out "$"))
+    (buffer/push out "-"))
+  (buffer/push out "\e\\")
+  (print out)
+  (flush))
